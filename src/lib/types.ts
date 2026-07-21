@@ -1,0 +1,57 @@
+export type Owner = {
+  id: string;
+  name: string;
+  email: string;
+  created_at: string;
+};
+
+export type BoatBooking = {
+  id: string;
+  owner_id: string;
+  start_at: string;
+  end_at: string;
+  title: string;
+  notes: string | null;
+  created_at: string;
+  owners?: Pick<Owner, "name"> | null;
+};
+
+export type DuckDodgeEvent = {
+  id: string;
+  event_date: string;
+  skipper_owner_id: string | null;
+  theme: string | null;
+  notes: string | null;
+  created_at: string;
+  owners?: Pick<Owner, "name"> | null;
+};
+
+export type GuestSignup = {
+  id: string;
+  event_date: string;
+  guest_name: string;
+  guest_email: string | null;
+  guest_phone: string | null;
+  notes: string | null;
+  status: "pending" | "approved" | "denied";
+  approved_by: string | null;
+  created_at: string;
+};
+
+export type BanEntry = {
+  id: string;
+  name: string;
+  reason: string;
+  severity: "lifetime" | "until_apology" | "probation";
+  created_by: string | null;
+  created_at: string;
+};
+
+export type Photo = {
+  id: string;
+  storage_path: string;
+  caption: string | null;
+  uploaded_by: string | null;
+  created_at: string;
+  public_url?: string;
+};

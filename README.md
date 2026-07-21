@@ -1,0 +1,82 @@
+# Lionstar
+
+Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tuesday Duck Dodge guest signup (with owner approval), manual skipper assignment (Vamshi), photo gallery, and a satirical ban ledger.
+
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind CSS v4
+- Supabase (Auth, Postgres, Storage)
+- PWA via `@ducanh2912/next-pwa`
+
+## Features
+
+| Area | Behavior |
+|---|---|
+| Calendar | Public view; owners create/delete boat bookings (blocked on Duck Dodge days) |
+| Duck Dodge | Tuesday races with official themes; boat reserved on those days |
+| Skipper | Vamshi manually assigns who skippers each race; counts track past race nights per owner |
+| Guest signup | No account; Tuesday race nights only; soft limit 8 / hard limit 10; owner approve/deny |
+| Photos | Owner upload to Supabase Storage |
+| Ban list | Public, satirical; owners can add/remove |
+| PWA | Installable; offline fallback page |
+
+## Setup
+
+### 1. Install
+
+```bash
+npm install
+cp .env.example .env.local
+```
+
+### 2. Supabase project
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Put the project URL and anon key in `.env.local`:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+3. In the SQL editor, run migrations in order:
+   - [`supabase/migrations/001_initial.sql`](supabase/migrations/001_initial.sql) (fresh projects)
+   - [`supabase/migrations/002_add_theme.sql`](supabase/migrations/002_add_theme.sql) if needed
+   - [`supabase/migrations/003_manual_skipper.sql`](supabase/migrations/003_manual_skipper.sql) if you already ran an older schema with rotation
+4. Authentication → Users: create four owner accounts (email/password), e.g.:
+   - `vamshi@…`, `doug@…`, `erik@…`, `logan@…`
+5. Insert owners (replace UUIDs with the auth user ids). **Vamshi’s name must be exactly `Vamshi`** so skipper assignment works:
+
+```sql
+insert into public.owners (id, name, email) values
+  ('UUID-VAMSHI', 'Vamshi', 'vamshi@example.com'),
+  ('UUID-DOUG', 'Doug', 'doug@example.com'),
+  ('UUID-ERIK', 'Erik', 'erik@example.com'),
+  ('UUID-LOGAN', 'Logan', 'logan@example.com');
+```
+
+6. Optionally run [`supabase/seed.sql`](supabase/seed.sql) for starter ban-list entries.
+
+### 3. Run
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### 4. Owner workflow
+
+1. Sign in at `/login`.
+2. Open `/owners` → **Sync Duck Dodge schedule** to load themes.
+3. As **Vamshi**, assign a skipper per race from the dropdown.
+4. Approve guest requests; upload photos at `/photos`.
+
+## Renaming the boat
+
+Change `BOAT_NAME` in [`src/lib/config.ts`](src/lib/config.ts).
+
+## Deploy
+
+- Frontend: Vercel (set the same env vars).
+- Database/auth/storage: Supabase.
