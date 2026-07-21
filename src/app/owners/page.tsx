@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChangePasswordForm } from "@/components/change-password-form";
 import { LogoutButton } from "@/components/logout-button";
 import { OwnerApprovals } from "@/components/owner-approvals";
 import { SkipperAssignPanel } from "@/components/skipper-assign";
@@ -75,6 +76,12 @@ export default async function OwnersPage() {
           tallies={tallies}
           canAssign={canAssign}
         />
+      </section>
+
+      <section className="section">
+        <h2>Account</h2>
+        <p className="lede">Update the password for {owner.email}.</p>
+        <ChangePasswordForm />
       </section>
     </>
   );

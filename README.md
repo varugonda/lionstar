@@ -72,6 +72,7 @@ Open [http://localhost:3000](http://localhost:3000).
 2. Open `/owners` → **Sync Duck Dodge schedule** to load themes.
 3. Assign a skipper per race from the dropdown (where available).
 4. Approve guest requests; upload photos at `/photos`.
+5. Change your password under **Account** on `/owners`.
 
 ## Renaming the boat
 
