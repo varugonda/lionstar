@@ -47,7 +47,7 @@ export async function syncDuckDodgeSchedule() {
   return { success: true };
 }
 
-/** Vamshi-only: set or clear the skipper for a Duck Dodge date. */
+/** Set or clear the skipper for a Duck Dodge date (restricted owner). */
 export async function assignSkipper(
   eventDate: string,
   skipperOwnerId: string | null,
@@ -55,7 +55,7 @@ export async function assignSkipper(
   const owner = await getCurrentOwner();
   if (!owner) return { error: "Not authorized" };
   if (owner.name.toLowerCase() !== "vamshi") {
-    return { error: "Only Vamshi can assign skippers" };
+    return { error: "Not authorized to assign skippers" };
   }
 
   const supabase = await createClient();

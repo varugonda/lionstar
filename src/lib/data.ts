@@ -82,7 +82,16 @@ export async function fetchBanList(): Promise<BanEntry[]> {
     .from("ban_list")
     .select("*")
     .order("created_at", { ascending: false });
-  return (data ?? []) as BanEntry[];
+
+  return (data ?? []).map((entry) => {
+    if (!entry.image_path) {
+      return { ...entry, public_url: null } as BanEntry;
+    }
+    const { data: urlData } = supabase.storage
+      .from("photos")
+      .getPublicUrl(entry.image_path);
+    return { ...entry, public_url: urlData.publicUrl } as BanEntry;
+  });
 }
 
 export async function fetchPhotos(): Promise<Photo[]> {

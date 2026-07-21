@@ -34,7 +34,7 @@ begin
   if tg_op = 'UPDATE'
      and old.skipper_owner_id is distinct from new.skipper_owner_id
      and not public.is_vamshi() then
-    raise exception 'Only Vamshi can assign Duck Dodge skippers';
+    raise exception 'Not authorized to assign Duck Dodge skippers';
   end if;
   return new;
 end;

@@ -1,6 +1,6 @@
 # Lionstar
 
-Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tuesday Duck Dodge guest signup (with owner approval), manual skipper assignment (Vamshi), photo gallery, and a satirical ban ledger.
+Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tuesday Duck Dodge guest signup (with owner approval), skipper assignment, photo gallery, and a satirical ban ledger.
 
 ## Stack
 
@@ -14,7 +14,7 @@ Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tue
 |---|---|
 | Calendar | Public view; owners create/delete boat bookings (blocked on Duck Dodge days) |
 | Duck Dodge | Tuesday races with official themes; boat reserved on those days |
-| Skipper | Vamshi manually assigns who skippers each race; counts track past race nights per owner |
+| Skipper | Manual assignment per race night; counts track past nights per owner |
 | Guest signup | No account; Tuesday race nights only; soft limit 8 / hard limit 10; owner approve/deny |
 | Photos | Owner upload to Supabase Storage |
 | Ban list | Public, satirical; owners can add/remove |
@@ -43,9 +43,10 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    - [`supabase/migrations/001_initial.sql`](supabase/migrations/001_initial.sql) (fresh projects)
    - [`supabase/migrations/002_add_theme.sql`](supabase/migrations/002_add_theme.sql) if needed
    - [`supabase/migrations/003_manual_skipper.sql`](supabase/migrations/003_manual_skipper.sql) if you already ran an older schema with rotation
+   - [`supabase/migrations/004_ban_image.sql`](supabase/migrations/004_ban_image.sql) for ban-list photos
 4. Authentication → Users: create four owner accounts (email/password), e.g.:
    - `vamshi@…`, `doug@…`, `erik@…`, `logan@…`
-5. Insert owners (replace UUIDs with the auth user ids). **Vamshi’s name must be exactly `Vamshi`** so skipper assignment works:
+5. Insert owners (replace UUIDs with the auth user ids):
 
 ```sql
 insert into public.owners (id, name, email) values
@@ -69,7 +70,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 1. Sign in at `/login`.
 2. Open `/owners` → **Sync Duck Dodge schedule** to load themes.
-3. As **Vamshi**, assign a skipper per race from the dropdown.
+3. Assign a skipper per race from the dropdown (where available).
 4. Approve guest requests; upload photos at `/photos`.
 
 ## Renaming the boat

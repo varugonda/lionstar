@@ -59,12 +59,12 @@ export default async function DuckDodgePage() {
         >
           official schedule
         </a>
-        . Skipper is assigned by Vamshi.
+        . Skippers are listed for each race night.
       </p>
       {!configured && (
         <div className="setup-banner">
-          Connect Supabase, then use the Owners console to sync the schedule.
-          Vamshi assigns skippers.
+          Connect Supabase, then use the Owners console to sync the schedule
+          and assign skippers.
         </div>
       )}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { addBanEntry, deleteBanEntry } from "@/lib/actions/ban";
@@ -27,6 +28,18 @@ export function BanList({
       <ul className="ban-grid">
         {entries.map((e) => (
           <li key={e.id} className="ban-card">
+            {e.public_url ? (
+              <div className="ban-mugshot">
+                <Image
+                  src={e.public_url}
+                  alt={`Evidence: ${e.name}`}
+                  width={400}
+                  height={300}
+                  className="ban-mugshot-img"
+                  unoptimized
+                />
+              </div>
+            ) : null}
             <div className="ban-severity">{severityLabel[e.severity]}</div>
             <h3>{e.name}</h3>
             <p>{e.reason}</p>
@@ -77,6 +90,10 @@ export function BanList({
               <option value="until_apology">Until formal apology</option>
               <option value="probation">Dock probation</option>
             </select>
+          </label>
+          <label>
+            Mugshot / evidence (optional)
+            <input name="image" type="file" accept="image/*" />
           </label>
           {error && <p className="form-error">{error}</p>}
           <button type="submit" className="btn-primary" disabled={pending}>

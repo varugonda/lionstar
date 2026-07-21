@@ -11,14 +11,14 @@ type Props = {
   events: DuckDodgeEvent[];
   owners: Owner[];
   tallies: SkipperTally[];
-  isVamshi: boolean;
+  canAssign: boolean;
 };
 
 export function SkipperAssignPanel({
   events,
   owners,
   tallies,
-  isVamshi,
+  canAssign,
 }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -60,10 +60,9 @@ export function SkipperAssignPanel({
       </div>
       {error && <p className="form-error">{error}</p>}
 
-      {!isVamshi && (
+      {!canAssign && (
         <p className="muted">
-          Only Vamshi can assign skippers. You can still sync the official
-          schedule themes.
+          You can sync the official schedule themes from this account.
         </p>
       )}
 
@@ -82,7 +81,7 @@ export function SkipperAssignPanel({
                 Skipper: {e.owners?.name ?? "Unassigned"}
               </p>
             </div>
-            {isVamshi ? (
+            {canAssign ? (
               <label className="skipper-select">
                 Assign
                 <select

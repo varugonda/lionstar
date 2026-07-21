@@ -35,7 +35,7 @@ export default async function OwnersPage() {
     fetchOwners(),
   ]);
 
-  const isVamshi = owner.name.toLowerCase() === "vamshi";
+  const canAssign = owner.name.toLowerCase() === "vamshi";
   const tallies = tallySkippers(owners, allEvents);
 
   return (
@@ -52,8 +52,7 @@ export default async function OwnersPage() {
         <div>
           <h1 className="page-title">Owner console</h1>
           <p className="lede" style={{ marginBottom: 0 }}>
-            Welcome, {owner.name}. Approve guests
-            {isVamshi ? " and assign Duck Dodge skippers" : ""}.
+            Welcome, {owner.name}. Approve guests and manage Duck Dodge.
           </p>
         </div>
         <LogoutButton />
@@ -68,14 +67,13 @@ export default async function OwnersPage() {
         <h2>Duck Dodge skippers</h2>
         <p className="lede">
           Counts are past race nights with that owner as skipper. Upcoming
-          assignments are shown separately. Vamshi sets who skippers each
-          night.
+          assignments are shown separately.
         </p>
         <SkipperAssignPanel
           events={upcomingEvents}
           owners={owners}
           tallies={tallies}
-          isVamshi={isVamshi}
+          canAssign={canAssign}
         />
       </section>
     </>

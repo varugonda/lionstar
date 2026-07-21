@@ -43,8 +43,10 @@ export type BanEntry = {
   name: string;
   reason: string;
   severity: "lifetime" | "until_apology" | "probation";
+  image_path: string | null;
   created_by: string | null;
   created_at: string;
+  public_url?: string | null;
 };
 
 export type Photo = {

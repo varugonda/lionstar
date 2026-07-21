@@ -54,6 +54,7 @@ create table public.ban_list (
   reason text not null,
   severity text not null default 'lifetime'
     check (severity in ('lifetime', 'until_apology', 'probation')),
+  image_path text,
   created_by uuid references public.owners (id) on delete set null,
   created_at timestamptz not null default now()
 );
@@ -101,7 +102,7 @@ begin
   if tg_op = 'UPDATE'
      and old.skipper_owner_id is distinct from new.skipper_owner_id
      and not public.is_vamshi() then
-    raise exception 'Only Vamshi can assign Duck Dodge skippers';
+    raise exception 'Not authorized to assign Duck Dodge skippers';
   end if;
   return new;
 end;
