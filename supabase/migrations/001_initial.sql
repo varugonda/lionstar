@@ -63,9 +63,15 @@ create table public.photos (
   id uuid primary key default gen_random_uuid(),
   storage_path text not null,
   caption text,
+  guest_name text,
+  status text not null default 'pending'
+    check (status in ('pending', 'approved', 'denied')),
   uploaded_by uuid references public.owners (id) on delete set null,
+  approved_by uuid references public.owners (id) on delete set null,
   created_at timestamptz not null default now()
 );
+
+create index photos_status_idx on public.photos (status);
 
 -- Helpers
 create or replace function public.is_owner()
@@ -129,6 +135,32 @@ create trigger guest_signups_force_pending
   before insert on public.guest_signups
   for each row
   execute function public.force_guest_pending();
+
+-- Photo status: owners auto-approved, guests pending
+create or replace function public.force_photo_status()
+returns trigger
+language plpgsql
+as $$
+begin
+  if public.is_owner() then
+    new.status := 'approved';
+    new.approved_by := auth.uid();
+    if new.uploaded_by is null then
+      new.uploaded_by := auth.uid();
+    end if;
+  else
+    new.status := 'pending';
+    new.approved_by := null;
+    new.uploaded_by := null;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger photos_force_status
+  before insert on public.photos
+  for each row
+  execute function public.force_photo_status();
 
 -- Hard cap: approved + pending < 10
 create or replace function public.enforce_guest_hard_limit()
@@ -238,21 +270,21 @@ create policy "Owners can delete ban entries"
   using (public.is_owner());
 
 -- photos
-create policy "Photos are publicly readable"
+create policy "Approved photos are publicly readable"
   on public.photos for select
-  using (true);
+  using (status = 'approved' or public.is_owner());
 
-create policy "Owners can insert photos"
+create policy "Anyone can submit a photo"
   on public.photos for insert
-  with check (public.is_owner() and uploaded_by = auth.uid());
+  with check (true);
 
-create policy "Owners can update own photos"
+create policy "Owners can update photos"
   on public.photos for update
-  using (public.is_owner() and uploaded_by = auth.uid());
+  using (public.is_owner());
 
-create policy "Owners can delete own photos"
+create policy "Owners can delete photos"
   on public.photos for delete
-  using (public.is_owner() and uploaded_by = auth.uid());
+  using (public.is_owner());
 
 -- Storage bucket for photos
 insert into storage.buckets (id, name, public)
@@ -263,12 +295,9 @@ create policy "Public can view photos"
   on storage.objects for select
   using (bucket_id = 'photos');
 
-create policy "Owners can upload photos"
+create policy "Anyone can upload photo files"
   on storage.objects for insert
-  with check (
-    bucket_id = 'photos'
-    and public.is_owner()
-  );
+  with check (bucket_id = 'photos');
 
 create policy "Owners can update own photo objects"
   on storage.objects for update

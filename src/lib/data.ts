@@ -100,6 +100,24 @@ export async function fetchPhotos(): Promise<Photo[]> {
   const { data } = await supabase
     .from("photos")
     .select("*")
+    .eq("status", "approved")
+    .order("created_at", { ascending: false });
+
+  return (data ?? []).map((p) => {
+    const { data: urlData } = supabase.storage
+      .from("photos")
+      .getPublicUrl(p.storage_path);
+    return { ...p, public_url: urlData.publicUrl } as Photo;
+  });
+}
+
+export async function fetchPendingPhotos(): Promise<Photo[]> {
+  if (!isSupabaseConfigured()) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("photos")
+    .select("*")
+    .eq("status", "pending")
     .order("created_at", { ascending: false });
 
   return (data ?? []).map((p) => {

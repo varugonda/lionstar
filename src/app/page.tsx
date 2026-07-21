@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HomePhotoRotator } from "@/components/home-photo-rotator";
 import { getCurrentOwner } from "@/lib/actions/auth";
 import { BOAT_NAME, GUEST_HARD_LIMIT } from "@/lib/config";
 import { prettyDate, toDateString } from "@/lib/dates";
@@ -10,6 +11,7 @@ import {
   fetchBookings,
   fetchDuckDodgeEvents,
   fetchGuestsForDates,
+  fetchPhotos,
   isSupabaseConfigured,
 } from "@/lib/data";
 
@@ -23,14 +25,15 @@ export default async function HomePage() {
     DUCK_DODGE_SCHEDULE_2026.find((e) => e.date >= today);
   const nextTueStr = nextRace?.date ?? today;
 
-  const [owner, events, bookings, guests] = configured
+  const [owner, events, bookings, guests, photos] = configured
     ? await Promise.all([
         getCurrentOwner(),
         fetchDuckDodgeEvents(),
         fetchBookings(),
         fetchGuestsForDates([nextTueStr]),
+        fetchPhotos(),
       ])
-    : [null, [], [], []];
+    : [null, [], [], [], []];
 
   const nextEvent =
     events.find((e) => e.event_date === nextTueStr) ?? events[0];
@@ -129,6 +132,8 @@ export default async function HomePage() {
           </p>
         )}
       </section>
+
+      <HomePhotoRotator photos={photos.slice(0, 12)} />
     </>
   );
 }

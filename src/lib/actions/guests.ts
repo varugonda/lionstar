@@ -2,7 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { GUEST_HARD_LIMIT } from "@/lib/config";
-import { assertTuesday } from "@/lib/dates";
+import {
+  assertTuesday,
+  isGuestSignupOpen,
+  prettyDate,
+  signupOpensOn,
+} from "@/lib/dates";
 import { getScheduleEntry } from "@/lib/duck-dodge-schedule";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentOwner } from "@/lib/actions/auth";
@@ -20,6 +25,11 @@ export async function submitGuestSignup(formData: FormData) {
   const schedule = getScheduleEntry(eventDate);
   if (!schedule?.isRace) {
     return { error: "That date is not on the Duck Dodge race schedule" };
+  }
+  if (!isGuestSignupOpen(eventDate)) {
+    return {
+      error: `Signup opens the Wednesday before the race (${prettyDate(signupOpensOn(eventDate))}).`,
+    };
   }
   if (!guestName) return { error: "Name is required" };
 

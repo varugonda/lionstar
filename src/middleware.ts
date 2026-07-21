@@ -7,7 +7,7 @@ export async function middleware(request: NextRequest) {
 
   if (!url || !key || url.includes("YOUR_PROJECT")) {
     const path = request.nextUrl.pathname;
-    const protectedPaths = ["/owners", "/photos"];
+    const protectedPaths = ["/owners"];
     const isProtected = protectedPaths.some(
       (p) => path === p || path.startsWith(`${p}/`),
     );

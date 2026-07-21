@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GUEST_HARD_LIMIT } from "@/lib/config";
-import { prettyDate } from "@/lib/dates";
+import {
+  isGuestSignupOpen,
+  prettyDate,
+  signupOpensOn,
+} from "@/lib/dates";
 import {
   DUCK_DODGE_SCHEDULE_2026,
   getThemeForDate,
@@ -128,14 +132,19 @@ export default async function DuckDodgePage() {
                   </ul>
                 )}
               </div>
-              {isRaceNight && (
-                <Link
-                  href={`/signup?date=${e.event_date}`}
-                  className="btn-ghost"
-                >
-                  Sign up
-                </Link>
-              )}
+              {isRaceNight &&
+                (isGuestSignupOpen(e.event_date, today) ? (
+                  <Link
+                    href={`/signup?date=${e.event_date}`}
+                    className="btn-ghost"
+                  >
+                    Sign up
+                  </Link>
+                ) : (
+                  <span className="muted">
+                    Signup opens {prettyDate(signupOpensOn(e.event_date))}
+                  </span>
+                ))}
             </li>
           );
         })}

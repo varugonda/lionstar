@@ -15,8 +15,8 @@ Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tue
 | Calendar | Public view; owners create/delete boat bookings (blocked on Duck Dodge days) |
 | Duck Dodge | Tuesday races with official themes; boat reserved on those days |
 | Skipper | Manual assignment per race night; counts track past nights per owner |
-| Guest signup | No account; Tuesday race nights only; soft limit 8 / hard limit 10; owner approve/deny |
-| Photos | Owner upload to Supabase Storage |
+| Guest signup | No account; opens Wednesday before each Tuesday race; soft 8 / hard 10; owner approve/deny |
+| Photos | Public gallery; anyone can upload; guest posts need owner approval |
 | Ban list | Public, satirical; owners can add/remove |
 | PWA | Installable; offline fallback page |
 
@@ -44,6 +44,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    - [`supabase/migrations/002_add_theme.sql`](supabase/migrations/002_add_theme.sql) if needed
    - [`supabase/migrations/003_manual_skipper.sql`](supabase/migrations/003_manual_skipper.sql) if you already ran an older schema with rotation
    - [`supabase/migrations/004_ban_image.sql`](supabase/migrations/004_ban_image.sql) for ban-list photos
+   - [`supabase/migrations/006_photo_approval.sql`](supabase/migrations/006_photo_approval.sql) for guest photo approval
 4. Authentication → Users: create four owner accounts (email/password), e.g.:
    - `vamshi@…`, `doug@…`, `erik@…`, `logan@…`
 5. Insert owners (replace UUIDs with the auth user ids):

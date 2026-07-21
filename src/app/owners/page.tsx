@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { LogoutButton } from "@/components/logout-button";
 import { OwnerApprovals } from "@/components/owner-approvals";
+import { PhotoApprovals } from "@/components/photo-approvals";
 import { SkipperAssignPanel } from "@/components/skipper-assign";
 import { getCurrentOwner } from "@/lib/actions/auth";
 import {
@@ -9,6 +10,7 @@ import {
   fetchDuckDodgeEvents,
   fetchOwners,
   fetchPendingGuests,
+  fetchPendingPhotos,
   isSupabaseConfigured,
 } from "@/lib/data";
 import { tallySkippers } from "@/lib/skipper-stats";
@@ -29,12 +31,14 @@ export default async function OwnersPage() {
     );
   }
 
-  const [pending, upcomingEvents, allEvents, owners] = await Promise.all([
-    fetchPendingGuests(),
-    fetchDuckDodgeEvents(),
-    fetchAllDuckDodgeEvents(),
-    fetchOwners(),
-  ]);
+  const [pending, pendingPhotos, upcomingEvents, allEvents, owners] =
+    await Promise.all([
+      fetchPendingGuests(),
+      fetchPendingPhotos(),
+      fetchDuckDodgeEvents(),
+      fetchAllDuckDodgeEvents(),
+      fetchOwners(),
+    ]);
 
   const canAssign = owner.name.toLowerCase() === "vamshi";
   const tallies = tallySkippers(owners, allEvents);
@@ -53,7 +57,8 @@ export default async function OwnersPage() {
         <div>
           <h1 className="page-title">Owner console</h1>
           <p className="lede" style={{ marginBottom: 0 }}>
-            Welcome, {owner.name}. Approve guests and manage Duck Dodge.
+            Welcome, {owner.name}. Approve guests, photos, and manage Duck
+            Dodge.
           </p>
         </div>
         <LogoutButton />
@@ -62,6 +67,11 @@ export default async function OwnersPage() {
       <section className="section">
         <h2>Pending guest approvals</h2>
         <OwnerApprovals pending={pending} />
+      </section>
+
+      <section className="section">
+        <h2>Pending photo approvals</h2>
+        <PhotoApprovals pending={pendingPhotos} />
       </section>
 
       <section className="section">

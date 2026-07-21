@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { submitGuestSignup } from "@/lib/actions/guests";
 import { GUEST_HARD_LIMIT, GUEST_SOFT_LIMIT } from "@/lib/config";
 import { prettyDate } from "@/lib/dates";
@@ -12,12 +12,26 @@ type TuesdayOption = {
   theme?: string | null;
   activeCount: number;
   approvedCount: number;
+  signupOpen: boolean;
+  opensOn: string;
 };
 
-export function SignupForm({ tuesdays }: { tuesdays: TuesdayOption[] }) {
+export function SignupForm({
+  tuesdays,
+  initialDate,
+}: {
+  tuesdays: TuesdayOption[];
+  initialDate?: string;
+}) {
+  const openTuesdays = useMemo(
+    () => tuesdays.filter((t) => t.signupOpen),
+    [tuesdays],
+  );
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const [selected, setSelected] = useState(tuesdays[0]?.date ?? "");
+  const [selected, setSelected] = useState(
+    initialDate ?? openTuesdays[0]?.date ?? "",
+  );
   const [pending, startTransition] = useTransition();
   const router = useRouter();
 
@@ -26,6 +40,7 @@ export function SignupForm({ tuesdays }: { tuesdays: TuesdayOption[] }) {
     current != null && current.approvedCount >= GUEST_SOFT_LIMIT;
   const full =
     current != null && current.activeCount >= GUEST_HARD_LIMIT;
+  const closed = current != null && !current.signupOpen;
 
   function onSubmit(formData: FormData) {
     setError(null);
@@ -49,8 +64,25 @@ export function SignupForm({ tuesdays }: { tuesdays: TuesdayOption[] }) {
     );
   }
 
+  if (openTuesdays.length === 0) {
+    const next = tuesdays[0];
+    return (
+      <div className="panel">
+        <p className="muted" style={{ margin: 0 }}>
+          Guest signup opens the Wednesday before each race. The next race is{" "}
+          <strong>{prettyDate(next.date)}</strong>
+          {next.theme ? ` (${next.theme})` : ""} — signup opens{" "}
+          <strong>{prettyDate(next.opensOn)}</strong>.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form action={onSubmit} className="stack-form panel">
+      <p className="muted" style={{ margin: 0 }}>
+        Signup opens the Wednesday before each Tuesday race.
+      </p>
       <label>
         Tuesday race
         <select
@@ -60,23 +92,31 @@ export function SignupForm({ tuesdays }: { tuesdays: TuesdayOption[] }) {
           required
         >
           {tuesdays.map((t) => (
-            <option key={t.date} value={t.date}>
+            <option key={t.date} value={t.date} disabled={!t.signupOpen}>
               {prettyDate(t.date)}
               {t.theme ? ` · ${t.theme}` : ""}
               {t.skipperName ? ` · Skipper: ${t.skipperName}` : ""}
-              {` · ${t.activeCount}/${GUEST_HARD_LIMIT} spots`}
+              {t.signupOpen
+                ? ` · ${t.activeCount}/${GUEST_HARD_LIMIT} spots`
+                : ` · Opens ${prettyDate(t.opensOn)}`}
             </option>
           ))}
         </select>
       </label>
 
-      {softWarn && !full && (
+      {closed && current && (
+        <p className="form-warn">
+          Signup for this race opens {prettyDate(current.opensOn)}.
+        </p>
+      )}
+
+      {softWarn && !full && !closed && (
         <p className="form-warn">
           Soft capacity reached ({GUEST_SOFT_LIMIT}+). The boat is getting
           cozy — owners may be selective.
         </p>
       )}
-      {full && (
+      {full && !closed && (
         <p className="form-error">
           This Tuesday is full (hard limit {GUEST_HARD_LIMIT}). Try another
           date.
@@ -85,19 +125,19 @@ export function SignupForm({ tuesdays }: { tuesdays: TuesdayOption[] }) {
 
       <label>
         Your name
-        <input name="guest_name" required disabled={full} />
+        <input name="guest_name" required disabled={full || closed} />
       </label>
       <label>
         Email (optional)
-        <input name="guest_email" type="email" disabled={full} />
+        <input name="guest_email" type="email" disabled={full || closed} />
       </label>
       <label>
         Phone (optional)
-        <input name="guest_phone" type="tel" disabled={full} />
+        <input name="guest_phone" type="tel" disabled={full || closed} />
       </label>
       <label>
         Notes (optional)
-        <textarea name="notes" rows={3} disabled={full} />
+        <textarea name="notes" rows={3} disabled={full || closed} />
       </label>
 
       {error && <p className="form-error">{error}</p>}
@@ -110,7 +150,7 @@ export function SignupForm({ tuesdays }: { tuesdays: TuesdayOption[] }) {
       <button
         type="submit"
         className="btn-primary"
-        disabled={pending || full}
+        disabled={pending || full || closed || !selected}
       >
         {pending ? "Submitting…" : "Request a spot"}
       </button>

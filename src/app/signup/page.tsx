@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { SignupForm } from "@/components/signup-form";
-import { toDateString } from "@/lib/dates";
+import {
+  isGuestSignupOpen,
+  signupOpensOn,
+  toDateString,
+} from "@/lib/dates";
 import { DUCK_DODGE_SCHEDULE_2026 } from "@/lib/duck-dodge-schedule";
 import {
   fetchDuckDodgeEvents,
@@ -11,9 +15,14 @@ import {
 export const metadata: Metadata = { title: "Guest signup" };
 export const dynamic = "force-dynamic";
 
-export default async function SignupPage() {
+export default async function SignupPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ date?: string }>;
+}) {
   const configured = isSupabaseConfigured();
   const today = toDateString(new Date());
+  const params = await searchParams;
   const raceDates = DUCK_DODGE_SCHEDULE_2026.filter(
     (e) => e.isRace && e.date >= today,
   );
@@ -31,21 +40,30 @@ export default async function SignupPage() {
     const approvedCount = dayGuests.filter(
       (g) => g.status === "approved",
     ).length;
+    const opensOn = signupOpensOn(entry.date);
     return {
       date: entry.date,
       skipperName: event?.owners?.name ?? null,
       theme: entry.theme,
       activeCount,
       approvedCount,
+      opensOn,
+      signupOpen: isGuestSignupOpen(entry.date, today),
     };
   });
+
+  const preferred =
+    params.date && tuesdays.some((t) => t.date === params.date && t.signupOpen)
+      ? params.date
+      : undefined;
 
   return (
     <>
       <h1 className="page-title">Guest signup</h1>
       <p className="lede">
-        Reserve a spot on a Tuesday Duck Dodge — no account needed. An owner
-        must approve you before race night.
+        Reserve a spot on a Tuesday Duck Dodge — no account needed. Signup
+        opens the Wednesday before each race. An owner must approve you before
+        race night.
       </p>
       {!configured && (
         <div className="setup-banner">
@@ -53,7 +71,7 @@ export default async function SignupPage() {
           preview.
         </div>
       )}
-      <SignupForm tuesdays={tuesdays} />
+      <SignupForm tuesdays={tuesdays} initialDate={preferred} />
     </>
   );
 }

@@ -15,12 +15,14 @@ export default async function PhotosPage() {
     <>
       <h1 className="page-title">Photos</h1>
       <p className="lede">
-        Owner gallery — race finishes, dock chaos, and golden-hour sails.
+        Race finishes, dock chaos, and golden-hour sails. Anyone can share a
+        photo — guest posts wait for owner approval; owner uploads appear
+        right away.
       </p>
       {!configured && (
-        <div className="setup-banner">Connect Supabase Storage to upload.</div>
+        <div className="setup-banner">Connect Supabase to load the gallery.</div>
       )}
-      <PhotoGrid photos={photos} canUpload={Boolean(owner)} />
+      <PhotoGrid photos={photos} isOwner={Boolean(owner)} />
     </>
   );
 }

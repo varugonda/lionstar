@@ -53,7 +53,10 @@ export type Photo = {
   id: string;
   storage_path: string;
   caption: string | null;
+  guest_name: string | null;
+  status: "pending" | "approved" | "denied";
   uploaded_by: string | null;
+  approved_by: string | null;
   created_at: string;
   public_url?: string;
 };
