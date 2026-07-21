@@ -10,18 +10,32 @@ const withPWA = withPWAInit({
   },
 });
 
+function supabaseHostname(): string | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url || url.includes("YOUR_PROJECT")) return null;
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
+
+const remotePatterns: NonNullable<NextConfig["images"]>["remotePatterns"] = [];
+const host = supabaseHostname();
+if (host) {
+  remotePatterns.push({
+    protocol: "https",
+    hostname: host,
+    pathname: "/storage/v1/object/public/**",
+  });
+}
+
 const nextConfig: NextConfig = {
   turbopack: {
     root: process.cwd(),
   },
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "*.supabase.co",
-        pathname: "/storage/v1/object/public/**",
-      },
-    ],
+    remotePatterns,
   },
 };
 

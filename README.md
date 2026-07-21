@@ -76,7 +76,46 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Change `BOAT_NAME` in [`src/lib/config.ts`](src/lib/config.ts).
 
-## Deploy
+## Deploy (Vercel)
 
-- Frontend: Vercel (set the same env vars).
-- Database/auth/storage: Supabase.
+### 1. Push to GitHub
+
+Repo: `https://github.com/varugonda/lionstar` (already on `main`).
+
+### 2. Import on Vercel
+
+1. Go to [vercel.com/new](https://vercel.com/new) and import the `lionstar` repo.
+2. Framework preset: **Next.js** (auto-detected).
+3. Add environment variables (Production + Preview):
+
+| Name | Value |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Your Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon/public key |
+
+4. Deploy.
+
+Or from this repo with the CLI:
+
+```bash
+npx vercel          # preview
+npx vercel --prod   # production
+```
+
+(CLI will prompt to link the project and can pull env from `.env.local` if you choose.)
+
+### 3. Point Supabase at your Vercel URL
+
+In **Supabase → Authentication → URL configuration**:
+
+- **Site URL:** `https://YOUR-APP.vercel.app` (or your custom domain)
+- **Redirect URLs:** add `https://YOUR-APP.vercel.app/**` and `http://localhost:3000/**`
+
+### 4. Smoke-check after deploy
+
+- `/` loads without the “Supabase is not configured” banner
+- `/login` works for an owner
+- `/owners` → Sync Duck Dodge schedule
+- Guest `/signup` submits a pending request
+
+Database/auth/storage stay on Supabase; Vercel only hosts the Next.js app.
