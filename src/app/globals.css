@@ -617,6 +617,7 @@ a {
   }
 }
 
+.collapse-panel summary,
 .photo-upload summary {
   cursor: pointer;
   font-weight: 700;
@@ -625,15 +626,18 @@ a {
   list-style: none;
 }
 
+.collapse-panel summary::-webkit-details-marker,
 .photo-upload summary::-webkit-details-marker {
   display: none;
 }
 
+.collapse-panel summary::after,
 .photo-upload summary::after {
   content: " +";
   color: var(--brass-deep);
 }
 
+.collapse-panel[open] summary::after,
 .photo-upload[open] summary::after {
   content: " −";
 }

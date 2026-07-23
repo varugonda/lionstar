@@ -90,8 +90,7 @@ export default async function OwnersPage() {
 
       <section className="section">
         <h2>Account</h2>
-        <p className="lede">Update the password for {owner.email}.</p>
-        <ChangePasswordForm />
+        <ChangePasswordForm email={owner.email} />
       </section>
     </>
   );
