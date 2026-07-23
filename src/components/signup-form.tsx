@@ -128,15 +128,14 @@ export function SignupForm({
         <input name="guest_name" required disabled={full || closed} />
       </label>
       <label>
-        Email (optional)
-        <input name="guest_email" type="email" disabled={full || closed} />
-      </label>
-      <label>
         Phone (optional)
         <input name="guest_phone" type="tel" disabled={full || closed} />
       </label>
       <label>
         Notes (optional)
+        <span className="muted" style={{ display: "block", fontWeight: 400 }}>
+          Please bring a snack, drinks, or something to contribute to the boat.
+        </span>
         <textarea name="notes" rows={3} disabled={full || closed} />
       </label>
 

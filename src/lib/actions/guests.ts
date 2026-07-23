@@ -15,7 +15,6 @@ import { getCurrentOwner } from "@/lib/actions/auth";
 export async function submitGuestSignup(formData: FormData) {
   const eventDate = String(formData.get("event_date") ?? "");
   const guestName = String(formData.get("guest_name") ?? "").trim();
-  const guestEmail = String(formData.get("guest_email") ?? "").trim() || null;
   const guestPhone = String(formData.get("guest_phone") ?? "").trim() || null;
   const notes = String(formData.get("notes") ?? "").trim() || null;
 
@@ -48,7 +47,6 @@ export async function submitGuestSignup(formData: FormData) {
   const { error } = await supabase.from("guest_signups").insert({
     event_date: eventDate,
     guest_name: guestName,
-    guest_email: guestEmail,
     guest_phone: guestPhone,
     notes,
   });
