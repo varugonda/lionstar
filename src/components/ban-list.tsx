@@ -12,6 +12,15 @@ const severityLabel: Record<BanEntry["severity"], string> = {
   probation: "Dock probation",
 };
 
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
 export function BanList({
   entries,
   isOwner,
@@ -28,36 +37,42 @@ export function BanList({
       <ul className="ban-grid">
         {entries.map((e) => (
           <li key={e.id} className="ban-card">
-            {e.public_url ? (
-              <div className="ban-mugshot">
+            <div className="ban-mugshot">
+              {e.public_url ? (
                 <Image
                   src={e.public_url}
                   alt={`Evidence: ${e.name}`}
-                  width={400}
-                  height={300}
+                  width={320}
+                  height={400}
                   className="ban-mugshot-img"
                   unoptimized
                 />
-              </div>
-            ) : null}
-            <div className="ban-severity">{severityLabel[e.severity]}</div>
-            <h3>{e.name}</h3>
-            <p>{e.reason}</p>
-            {isOwner && (
-              <button
-                type="button"
-                className="btn-text"
-                disabled={pending}
-                onClick={() =>
-                  startTransition(async () => {
-                    await deleteBanEntry(e.id);
-                    router.refresh();
-                  })
-                }
-              >
-                Pardon (remove)
-              </button>
-            )}
+              ) : (
+                <div className="ban-mugshot-placeholder" aria-hidden>
+                  {initials(e.name) || "?"}
+                </div>
+              )}
+            </div>
+            <div className="ban-card-body">
+              <div className="ban-severity">{severityLabel[e.severity]}</div>
+              <h3>{e.name}</h3>
+              <p>{e.reason}</p>
+              {isOwner && (
+                <button
+                  type="button"
+                  className="btn-text ban-pardon"
+                  disabled={pending}
+                  onClick={() =>
+                    startTransition(async () => {
+                      await deleteBanEntry(e.id);
+                      router.refresh();
+                    })
+                  }
+                >
+                  Pardon (remove)
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>
