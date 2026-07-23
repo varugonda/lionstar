@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { Photo } from "@/lib/types";
+import { photoAddedBy, type Photo } from "@/lib/types";
 
 export function HomePhotoRotator({ photos }: { photos: Photo[] }) {
   const [index, setIndex] = useState(0);
@@ -30,7 +30,9 @@ export function HomePhotoRotator({ photos }: { photos: Photo[] }) {
         </Link>
       </div>
       <div className="home-photo-stage">
-        {usable.map((p, i) => (
+        {usable.map((p, i) => {
+          const addedBy = photoAddedBy(p);
+          return (
           <div
             key={p.id}
             className={`home-photo-slide${i === index % usable.length ? " active" : ""}`}
@@ -47,16 +49,17 @@ export function HomePhotoRotator({ photos }: { photos: Photo[] }) {
                 priority={i === 0}
               />
             )}
-            {(p.caption || p.guest_name) && (
+            {(p.caption || addedBy) && (
               <p className="home-photo-caption">
                 {p.caption}
-                {p.guest_name
-                  ? `${p.caption ? " · " : ""}${p.guest_name}`
+                {addedBy
+                  ? `${p.caption ? " · " : ""}Taken by ${addedBy}`
                   : ""}
               </p>
             )}
           </div>
-        ))}
+          );
+        })}
       </div>
       {usable.length > 1 && (
         <div className="home-photo-dots" role="tablist" aria-label="Photos">

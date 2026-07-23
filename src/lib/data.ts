@@ -99,7 +99,7 @@ export async function fetchPhotos(): Promise<Photo[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("photos")
-    .select("*")
+    .select("*, owners:uploaded_by(name)")
     .eq("status", "approved")
     .order("created_at", { ascending: false });
 
@@ -116,7 +116,7 @@ export async function fetchPendingPhotos(): Promise<Photo[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("photos")
-    .select("*")
+    .select("*, owners:uploaded_by(name)")
     .eq("status", "pending")
     .order("created_at", { ascending: false });
 

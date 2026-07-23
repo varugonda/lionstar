@@ -542,28 +542,23 @@ a {
 }
 
 .photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 1.25rem;
+  columns: 220px;
+  column-gap: 0.35rem;
 }
 
 .photo-card {
-  margin: 0;
-  background: rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
+  position: relative;
+  margin: 0 0 0.35rem;
+  width: 100%;
+  break-inside: avoid;
+  background: transparent;
   overflow: hidden;
-  border: 1px solid rgba(11, 31, 51, 0.08);
-  display: flex;
-  flex-direction: column;
 }
 
 .photo-img {
   width: 100%;
   height: auto;
-  max-height: none;
-  object-fit: contain;
   display: block;
-  background: rgba(11, 31, 51, 0.04);
 }
 
 .photo-placeholder {
@@ -574,12 +569,52 @@ a {
 }
 
 .photo-card figcaption {
-  padding: 0.65rem 0.85rem;
-  font-size: 0.95rem;
+  position: absolute;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  padding: 1.5rem 0.65rem 0.55rem;
+  font-size: 0.9rem;
+  color: #fff;
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  align-items: center;
+  align-items: flex-end;
+  background: linear-gradient(
+    to top,
+    rgba(11, 31, 51, 0.78) 0%,
+    rgba(11, 31, 51, 0.35) 55%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translateY(0.25rem);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+  pointer-events: none;
+}
+
+.photo-card figcaption .muted {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.photo-card figcaption .btn-text {
+  color: #fff;
+  pointer-events: auto;
+}
+
+.photo-card:hover figcaption,
+.photo-card:focus-within figcaption {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .photo-card figcaption {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
 }
 
 .photo-upload summary {

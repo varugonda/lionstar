@@ -2,9 +2,37 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { deletePhoto, uploadPhoto } from "@/lib/actions/photos";
-import type { Photo } from "@/lib/types";
+import { photoAddedBy, type Photo } from "@/lib/types";
+
+/** Alternate short/tall aspect ratios so masonry columns feel less uniform. */
+function arrangeByAspect(photos: Photo[], aspects: Map<string, number>): Photo[] {
+  const sorted = [...photos].sort(
+    (a, b) => (aspects.get(a.id) ?? 1) - (aspects.get(b.id) ?? 1),
+  );
+  const arranged: Photo[] = [];
+  let lo = 0;
+  let hi = sorted.length - 1;
+  while (lo <= hi) {
+    arranged.push(sorted[lo++]);
+    if (lo <= hi) arranged.push(sorted[hi--]);
+  }
+  return arranged;
+}
+
+function loadAspect(url: string): Promise<number> {
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    img.onload = () => {
+      resolve(
+        img.naturalHeight > 0 ? img.naturalWidth / img.naturalHeight : 1,
+      );
+    };
+    img.onerror = () => resolve(1);
+    img.src = url;
+  });
+}
 
 export function PhotoGrid({
   photos,
@@ -17,14 +45,35 @@ export function PhotoGrid({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [ordered, setOrdered] = useState(photos);
+
+  useEffect(() => {
+    setOrdered(photos);
+    let cancelled = false;
+    const withUrls = photos.filter((p) => p.public_url);
+    if (withUrls.length === 0) return;
+
+    Promise.all(
+      withUrls.map(async (p) => [p.id, await loadAspect(p.public_url!)] as const),
+    ).then((entries) => {
+      if (cancelled) return;
+      setOrdered(arrangeByAspect(photos, new Map(entries)));
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [photos]);
 
   return (
     <div className="stack">
       <div className="photo-grid">
-        {photos.length === 0 && (
+        {ordered.length === 0 && (
           <p className="muted">No photos yet. First one on the rail wins.</p>
         )}
-        {photos.map((p) => (
+        {ordered.map((p) => {
+          const addedBy = photoAddedBy(p);
+          return (
           <figure key={p.id} className="photo-card">
             {p.public_url ? (
               <Image
@@ -33,19 +82,21 @@ export function PhotoGrid({
                 width={1200}
                 height={900}
                 className="photo-img"
+                style={{ width: "100%", height: "auto" }}
+                sizes="(max-width: 600px) 100vw, 220px"
                 unoptimized
               />
             ) : (
               <div className="photo-placeholder">No preview</div>
             )}
-            {(p.caption || p.guest_name || isOwner) && (
+            {(p.caption || addedBy || isOwner) && (
               <figcaption>
                 <span>
                   {p.caption}
-                  {p.guest_name ? (
+                  {addedBy ? (
                     <span className="muted">
                       {p.caption ? " · " : ""}
-                      {p.guest_name}
+                      Taken by {addedBy}
                     </span>
                   ) : null}
                 </span>
@@ -67,7 +118,8 @@ export function PhotoGrid({
               </figcaption>
             )}
           </figure>
-        ))}
+          );
+        })}
       </div>
 
       <details className="photo-upload panel">

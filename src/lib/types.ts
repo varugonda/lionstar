@@ -59,4 +59,10 @@ export type Photo = {
   approved_by: string | null;
   created_at: string;
   public_url?: string;
+  owners?: Pick<Owner, "name"> | null;
 };
+
+/** Guest name, or owner name when an owner uploaded. */
+export function photoAddedBy(photo: Photo): string | null {
+  return photo.guest_name ?? photo.owners?.name ?? null;
+}
