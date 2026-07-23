@@ -69,7 +69,7 @@ export function SignupForm({
     return (
       <div className="panel">
         <p className="muted" style={{ margin: 0 }}>
-          Guest signup opens the Wednesday before each race. The next race is{" "}
+          Guest signup opens two weeks before each race. The next race is{" "}
           <strong>{prettyDate(next.date)}</strong>
           {next.theme ? ` (${next.theme})` : ""} — signup opens{" "}
           <strong>{prettyDate(next.opensOn)}</strong>.
@@ -81,7 +81,7 @@ export function SignupForm({
   return (
     <form action={onSubmit} className="stack-form panel">
       <p className="muted" style={{ margin: 0 }}>
-        Signup opens the Wednesday before each Tuesday race.
+        Signup opens two weeks before each Tuesday race.
       </p>
       <label>
         Tuesday race

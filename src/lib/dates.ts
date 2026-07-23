@@ -69,14 +69,14 @@ export function assertTuesday(dateStr: string): boolean {
   return dayOfWeek(dateStr) === 2;
 }
 
-/** Wednesday before a Tuesday race (6 days earlier). */
+/** Two weeks before the race. */
 export function signupOpensOn(eventDate: string): string {
   const d = parseDateString(eventDate);
-  d.setDate(d.getDate() - 6);
+  d.setDate(d.getDate() - 14);
   return toDateString(d);
 }
 
-/** Guest signup opens the Wednesday before the race and closes after race day. */
+/** Guest signup opens two weeks before the race and closes after race day. */
 export function isGuestSignupOpen(
   eventDate: string,
   today: string = toDateString(new Date()),

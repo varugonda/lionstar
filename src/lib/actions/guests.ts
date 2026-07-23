@@ -27,7 +27,7 @@ export async function submitGuestSignup(formData: FormData) {
   }
   if (!isGuestSignupOpen(eventDate)) {
     return {
-      error: `Signup opens the Wednesday before the race (${prettyDate(signupOpensOn(eventDate))}).`,
+      error: `Signup opens two weeks before the race (${prettyDate(signupOpensOn(eventDate))}).`,
     };
   }
   if (!guestName) return { error: "Name is required" };

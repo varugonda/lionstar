@@ -62,7 +62,7 @@ export default async function SignupPage({
       <h1 className="page-title">Guest signup</h1>
       <p className="lede">
         Reserve a spot on a Tuesday Duck Dodge — no account needed. Signup
-        opens the Wednesday before each race. An owner must approve you before
+        opens two weeks before each race. An owner must approve you before
         race night.
       </p>
       {!configured && (

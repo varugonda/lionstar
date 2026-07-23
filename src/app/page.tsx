@@ -25,15 +25,15 @@ export default async function HomePage() {
     DUCK_DODGE_SCHEDULE_2026.find((e) => e.date >= today);
   const nextTueStr = nextRace?.date ?? today;
 
-  const [owner, events, bookings, guests, photos] = configured
+  const owner = configured ? await getCurrentOwner() : null;
+  const [events, bookings, guests, photos] = configured
     ? await Promise.all([
-        getCurrentOwner(),
         fetchDuckDodgeEvents(),
-        fetchBookings(),
+        owner ? fetchBookings() : Promise.resolve([]),
         fetchGuestsForDates([nextTueStr]),
         fetchPhotos(),
       ])
-    : [null, [], [], [], []];
+    : [[], [], [], []];
 
   const nextEvent =
     events.find((e) => e.event_date === nextTueStr) ?? events[0];
@@ -46,9 +46,9 @@ export default async function HomePage() {
       (g.status === "approved" || g.status === "pending"),
   );
   const approved = activeGuests.filter((g) => g.status === "approved").length;
-  const upcomingBookings = bookings
-    .filter((b) => new Date(b.end_at) >= new Date())
-    .slice(0, 3);
+  const upcomingBookings = owner
+    ? bookings.filter((b) => new Date(b.end_at) >= new Date()).slice(0, 3)
+    : [];
 
   return (
     <>
@@ -104,26 +104,28 @@ export default async function HomePage() {
               </Link>
             </p>
           </article>
-          <article className="info-card">
-            <h3>Boat calendar</h3>
-            {upcomingBookings.length === 0 ? (
-              <p>No upcoming owner bookings.</p>
-            ) : (
-              <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
-                {upcomingBookings.map((b) => (
-                  <li key={b.id}>
-                    {b.title}{" "}
-                    <span className="muted">({b.owners?.name})</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p style={{ marginTop: "0.5rem" }}>
-              <Link href="/calendar" className="btn-text">
-                Open calendar →
-              </Link>
-            </p>
-          </article>
+          {owner && (
+            <article className="info-card">
+              <h3>Boat calendar</h3>
+              {upcomingBookings.length === 0 ? (
+                <p>No upcoming owner bookings.</p>
+              ) : (
+                <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
+                  {upcomingBookings.map((b) => (
+                    <li key={b.id}>
+                      {b.title}{" "}
+                      <span className="muted">({b.owners?.name})</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p style={{ marginTop: "0.5rem" }}>
+                <Link href="/calendar" className="btn-text">
+                  Open calendar →
+                </Link>
+              </p>
+            </article>
+          )}
         </div>
         {owner && (
           <p className="muted" style={{ marginTop: "1.25rem" }}>

@@ -15,7 +15,7 @@ Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tue
 | Calendar | Public view; owners create/delete boat bookings (blocked on Duck Dodge days) |
 | Duck Dodge | Tuesday races with official themes; boat reserved on those days |
 | Skipper | Manual assignment per race night; counts track past nights per owner |
-| Guest signup | No account; opens Wednesday before each Tuesday race; soft 8 / hard 10; owner approve/deny |
+| Guest signup | No account; opens two weeks before each Tuesday race; soft 8 / hard 10; owner approve/deny |
 | Photos | Public gallery; anyone can upload; guest posts need owner approval |
 | Ban list | Public, satirical; owners can add/remove |
 | PWA | Installable; offline fallback page |
