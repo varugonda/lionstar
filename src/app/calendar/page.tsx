@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CalendarView } from "@/components/calendar-view";
 import { getCurrentOwner } from "@/lib/actions/auth";
+import { BOAT_NAME } from "@/lib/config";
 import {
   fetchAllDuckDodgeEvents,
   fetchBookings,
@@ -24,8 +25,8 @@ export default async function CalendarPage() {
     <>
       <h1 className="page-title">Boat calendar</h1>
       <p className="lede">
-        See who has {configured ? "Lionstar" : "the boat"} out. Duck Dodge
-        theme days are reserved for racing — owners can&apos;t book those
+        See who&apos;s taking {configured ? BOAT_NAME : "the boat"} out. Duck
+        Dodge theme days are reserved for racing — owners can&apos;t book those
         dates. Other days: owners only.
       </p>
       {!configured && (

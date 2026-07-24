@@ -3,7 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { submitGuestSignup } from "@/lib/actions/guests";
-import { GUEST_HARD_LIMIT, GUEST_SOFT_LIMIT } from "@/lib/config";
+import {
+  GUEST_HARD_LIMIT,
+  GUEST_SOFT_LIMIT,
+  OWNER_COUNT,
+  softOccupancy,
+} from "@/lib/config";
 import { prettyDate } from "@/lib/dates";
 
 type TuesdayOption = {
@@ -36,8 +41,9 @@ export function SignupForm({
   const router = useRouter();
 
   const current = tuesdays.find((t) => t.date === selected);
+  // Soft capacity includes owners expected aboard each week.
   const softWarn =
-    current != null && current.approvedCount >= GUEST_SOFT_LIMIT;
+    current != null && softOccupancy(current.approvedCount) >= GUEST_SOFT_LIMIT;
   const full =
     current != null && current.activeCount >= GUEST_HARD_LIMIT;
   const closed = current != null && !current.signupOpen;
@@ -112,8 +118,9 @@ export function SignupForm({
 
       {softWarn && !full && !closed && (
         <p className="form-warn">
-          Soft capacity reached ({GUEST_SOFT_LIMIT}+). The boat is getting
-          cozy — owners may be selective.
+          Soft capacity reached ({GUEST_SOFT_LIMIT}+, counting {OWNER_COUNT}{" "}
+          owners each week). The boat is getting cozy — owners may be
+          selective.
         </p>
       )}
       {full && !closed && (
