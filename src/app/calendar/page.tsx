@@ -25,9 +25,7 @@ export default async function CalendarPage() {
     <>
       <h1 className="page-title">Boat calendar</h1>
       <p className="lede">
-        See who&apos;s taking {configured ? BOAT_NAME : "the boat"} out. Duck
-        Dodge theme days are reserved for racing — owners can&apos;t book those
-        dates. Other days: owners only.
+        See who&apos;s taking the boat out. 
       </p>
       {!configured && (
         <div className="setup-banner">Connect Supabase to load bookings.</div>
