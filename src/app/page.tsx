@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HomePhotoRotator } from "@/components/home-photo-rotator";
+import { HomePhotoRail } from "@/components/home-photo-rail";
 import { getCurrentOwner } from "@/lib/actions/auth";
 import { BOAT_NAME, GUEST_HARD_LIMIT } from "@/lib/config";
 import { prettyDate, toDateString } from "@/lib/dates";
@@ -135,7 +135,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <HomePhotoRotator photos={photos.slice(0, 12)} />
+      <HomePhotoRail photos={photos.slice(0, 12)} />
     </>
   );
 }

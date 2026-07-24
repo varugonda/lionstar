@@ -18,8 +18,16 @@ const body = Source_Sans_3({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : process.env.VERCEL_URL
+          ? `https://${process.env.VERCEL_URL}`
+          : "http://localhost:3000"),
+  ),
   title: {
-    default: `${BOAT_NAME} — Boat logistics`,
+    default: BOAT_NAME,
     template: `%s · ${BOAT_NAME}`,
   },
   description:
@@ -37,6 +45,19 @@ export const metadata: Metadata = {
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
+  },
+  openGraph: {
+    title: BOAT_NAME,
+    description:
+      "Calendar, Duck Dodge themes, guest signup, and co-owner logistics for Lionstar.",
+    siteName: BOAT_NAME,
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: BOAT_NAME,
+    description:
+      "Calendar, Duck Dodge themes, guest signup, and co-owner logistics for Lionstar.",
   },
 };
 

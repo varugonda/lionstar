@@ -25,7 +25,7 @@ export default async function CalendarPage() {
     <>
       <h1 className="page-title">Boat calendar</h1>
       <p className="lede">
-        See who&apos;s taking the boat out. 
+        See who&apos;s taking the boat out! 
       </p>
       {!configured && (
         <div className="setup-banner">Connect Supabase to load bookings.</div>
