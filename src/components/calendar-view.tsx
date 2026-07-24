@@ -176,12 +176,7 @@ export function CalendarView({ bookings, duckEvents = [], isOwner }: Props) {
             {bookingsForDay(selected).map((b) => (
               <li key={b.id}>
                 <strong>{b.title}</strong>
-                <span className="muted">
-                  {" "}
-                  · {b.owners?.name ?? "Owner"} ·{" "}
-                  {format(new Date(b.start_at), "h:mm a")}–
-                  {format(new Date(b.end_at), "h:mm a")}
-                </span>
+                <span className="muted"> · {b.owners?.name ?? "Owner"}</span>
                 {isOwner && (
                   <button
                     type="button"
