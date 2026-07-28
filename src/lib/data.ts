@@ -6,6 +6,7 @@ import type {
   DuckDodgeEvent,
   GuestSignup,
   Owner,
+  OwnerRsvp,
   Photo,
 } from "@/lib/types";
 
@@ -62,6 +63,19 @@ export async function fetchGuestsForDates(
     .in("event_date", dates)
     .order("created_at");
   return (data ?? []) as GuestSignup[];
+}
+
+export async function fetchOwnerRsvpsForDates(
+  dates: string[],
+): Promise<OwnerRsvp[]> {
+  if (!isSupabaseConfigured() || dates.length === 0) return [];
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("duck_dodge_owner_rsvps")
+    .select("*, owners(name)")
+    .in("event_date", dates)
+    .order("updated_at");
+  return (data ?? []) as OwnerRsvp[];
 }
 
 export async function fetchPendingGuests(): Promise<GuestSignup[]> {

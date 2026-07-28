@@ -9,8 +9,10 @@ import { DUCK_DODGE_SCHEDULE_2026 } from "@/lib/duck-dodge-schedule";
 import {
   fetchDuckDodgeEvents,
   fetchGuestsForDates,
+  fetchOwnerRsvpsForDates,
   isSupabaseConfigured,
 } from "@/lib/data";
+import { OWNER_COUNT } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Guest signup" };
 export const dynamic = "force-dynamic";
@@ -29,7 +31,12 @@ export default async function SignupPage({
   const events = configured ? await fetchDuckDodgeEvents() : [];
 
   const dates = raceDates.map((e) => e.date);
-  const guests = configured ? await fetchGuestsForDates(dates) : [];
+  const [guests, rsvps] = configured
+    ? await Promise.all([
+        fetchGuestsForDates(dates),
+        fetchOwnerRsvpsForDates(dates),
+      ])
+    : [[], []];
 
   const tuesdays = raceDates.map((entry) => {
     const event = events.find((e) => e.event_date === entry.date);
@@ -40,6 +47,9 @@ export default async function SignupPage({
     const approvedCount = dayGuests.filter(
       (g) => g.status === "approved",
     ).length;
+    const notGoing = rsvps.filter(
+      (r) => r.event_date === entry.date && r.status === "not_going",
+    ).length;
     const opensOn = signupOpensOn(entry.date);
     return {
       date: entry.date,
@@ -47,6 +57,7 @@ export default async function SignupPage({
       theme: entry.theme,
       activeCount,
       approvedCount,
+      ownersExpected: OWNER_COUNT - notGoing,
       opensOn,
       signupOpen: isGuestSignupOpen(entry.date, today),
     };

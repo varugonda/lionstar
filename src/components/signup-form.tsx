@@ -17,6 +17,7 @@ type TuesdayOption = {
   theme?: string | null;
   activeCount: number;
   approvedCount: number;
+  ownersExpected?: number;
   signupOpen: boolean;
   opensOn: string;
 };
@@ -41,9 +42,11 @@ export function SignupForm({
   const router = useRouter();
 
   const current = tuesdays.find((t) => t.date === selected);
-  // Soft capacity includes owners expected aboard each week.
+  // Soft capacity includes owners still expected aboard (RSVP-aware).
   const softWarn =
-    current != null && softOccupancy(current.approvedCount) >= GUEST_SOFT_LIMIT;
+    current != null &&
+    softOccupancy(current.approvedCount, current.ownersExpected) >=
+      GUEST_SOFT_LIMIT;
   const full =
     current != null && current.activeCount >= GUEST_HARD_LIMIT;
   const closed = current != null && !current.signupOpen;
@@ -116,11 +119,11 @@ export function SignupForm({
         </p>
       )}
 
-      {softWarn && !full && !closed && (
+      {softWarn && !full && !closed && current && (
         <p className="form-warn">
-          Soft capacity reached ({GUEST_SOFT_LIMIT}+, counting {OWNER_COUNT}{" "}
-          owners each week). The boat is getting cozy — owners may be
-          selective.
+          Soft capacity reached ({GUEST_SOFT_LIMIT}+, counting{" "}
+          {current.ownersExpected ?? OWNER_COUNT} owners expected aboard).
+          The boat is getting cozy — owners may be selective.
         </p>
       )}
       {full && !closed && (

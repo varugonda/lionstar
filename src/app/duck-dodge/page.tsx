@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { OwnerRsvpPanel } from "@/components/owner-rsvp";
 import { getCurrentOwner } from "@/lib/actions/auth";
-import { GUEST_HARD_LIMIT } from "@/lib/config";
+import { GUEST_SOFT_LIMIT } from "@/lib/config";
 import {
   isGuestSignupOpen,
   prettyDate,
@@ -15,6 +16,7 @@ import {
   fetchAllDuckDodgeEvents,
   fetchDuckDodgeEvents,
   fetchGuestsForDates,
+  fetchOwnerRsvpsForDates,
   fetchOwners,
   isSupabaseConfigured,
 } from "@/lib/data";
@@ -51,8 +53,12 @@ export default async function DuckDodgePage() {
         }));
 
   const dates = upcoming.map((e) => e.event_date);
-  const guests =
-    configured && owner ? await fetchGuestsForDates(dates) : [];
+  const [guests, rsvps] = configured
+    ? await Promise.all([
+        owner ? fetchGuestsForDates(dates) : Promise.resolve([]),
+        owner ? fetchOwnerRsvpsForDates(dates) : Promise.resolve([]),
+      ])
+    : [[], []];
 
   return (
     <>
@@ -67,6 +73,9 @@ export default async function DuckDodgePage() {
           official schedule
         </a>
         . Skippers are listed for each race night.
+        {owner
+          ? " Mark whether you are going on each race night."
+          : ""}
       </p>
       {!configured && (
         <div className="setup-banner">
@@ -101,6 +110,10 @@ export default async function DuckDodgePage() {
           const pending = guests.filter(
             (g) => g.event_date === e.event_date && g.status === "pending",
           );
+          const dayRsvps = rsvps.filter((r) => r.event_date === e.event_date);
+          const ownersGoing = dayRsvps.filter((r) => r.status === "going")
+            .length;
+          const capacity = dayGuests.length + ownersGoing;
           const isRaceNight =
             DUCK_DODGE_SCHEDULE_2026.find((s) => s.date === e.event_date)
               ?.isRace ?? true;
@@ -123,7 +136,7 @@ export default async function DuckDodgePage() {
                 )}
                 {owner && isRaceNight && (
                   <p className="muted" style={{ marginTop: "0.75rem" }}>
-                    Guests: {dayGuests.length}/{GUEST_HARD_LIMIT} approved
+                    Capacity: {capacity}/{GUEST_SOFT_LIMIT}
                     {pending.length > 0 ? ` · ${pending.length} pending` : ""}
                   </p>
                 )}
@@ -133,6 +146,14 @@ export default async function DuckDodgePage() {
                       <li key={g.id}>{g.guest_name}</li>
                     ))}
                   </ul>
+                )}
+                {owner && isRaceNight && (
+                  <OwnerRsvpPanel
+                    eventDate={e.event_date}
+                    owners={owners}
+                    rsvps={dayRsvps}
+                    currentOwnerId={owner.id}
+                  />
                 )}
               </div>
               {isRaceNight &&

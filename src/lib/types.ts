@@ -26,6 +26,18 @@ export type DuckDodgeEvent = {
   owners?: Pick<Owner, "name"> | null;
 };
 
+export type OwnerRsvpStatus = "going" | "not_going";
+
+export type OwnerRsvp = {
+  id: string;
+  event_date: string;
+  owner_id: string;
+  status: OwnerRsvpStatus;
+  created_at: string;
+  updated_at: string;
+  owners?: Pick<Owner, "name"> | null;
+};
+
 export type GuestSignup = {
   id: string;
   event_date: string;

@@ -13,7 +13,7 @@ Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tue
 | Area | Behavior |
 |---|---|
 | Calendar | Public view; owners create/delete boat bookings (blocked on Duck Dodge days) |
-| Duck Dodge | Tuesday races with official themes; boat reserved on those days |
+| Duck Dodge | Tuesday races with official themes; boat reserved on those days; owners RSVP going/not going |
 | Skipper | Manual assignment per race night; counts track past nights per owner |
 | Guest signup | No account; opens two weeks before each Tuesday race; soft 8 / hard 10; owner approve/deny |
 | Photos | Public gallery; anyone can upload; guest posts need owner approval |
@@ -45,6 +45,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    - [`supabase/migrations/003_manual_skipper.sql`](supabase/migrations/003_manual_skipper.sql) if you already ran an older schema with rotation
    - [`supabase/migrations/004_ban_image.sql`](supabase/migrations/004_ban_image.sql) for ban-list photos
    - [`supabase/migrations/006_photo_approval.sql`](supabase/migrations/006_photo_approval.sql) for guest photo approval
+   - [`supabase/migrations/007_owner_rsvp.sql`](supabase/migrations/007_owner_rsvp.sql) for owner Duck Dodge participation
 4. Authentication → Users: create four owner accounts (email/password), e.g.:
    - `vamshi@…`, `doug@…`, `erik@…`, `logan@…`
 5. Insert owners (replace UUIDs with the auth user ids):
@@ -72,8 +73,9 @@ Open [http://localhost:3000](http://localhost:3000).
 1. Sign in at `/login`.
 2. Open `/owners` → **Sync Duck Dodge schedule** to load themes.
 3. Assign a skipper per race from the dropdown (where available).
-4. Approve guest requests; upload photos at `/photos`.
-5. Change your password under **Account** on `/owners`.
+4. On `/duck-dodge`, mark **Going** or **Not going** for each race night.
+5. Approve guest requests; upload photos at `/photos`.
+6. Change your password under **Account** on `/owners`.
 
 ## Renaming the boat
 
