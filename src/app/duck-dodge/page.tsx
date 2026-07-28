@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getCurrentOwner } from "@/lib/actions/auth";
 import { GUEST_HARD_LIMIT } from "@/lib/config";
 import {
   isGuestSignupOpen,
@@ -24,6 +25,7 @@ export const dynamic = "force-dynamic";
 
 export default async function DuckDodgePage() {
   const configured = isSupabaseConfigured();
+  const owner = configured ? await getCurrentOwner() : null;
   const [events, allEvents, owners] = configured
     ? await Promise.all([
         fetchDuckDodgeEvents(),
@@ -124,7 +126,7 @@ export default async function DuckDodgePage() {
                     {pending.length > 0 ? ` · ${pending.length} pending` : ""}
                   </p>
                 )}
-                {dayGuests.length > 0 && (
+                {owner && dayGuests.length > 0 && (
                   <ul style={{ margin: "0.5rem 0 0", paddingLeft: "1.1rem" }}>
                     {dayGuests.map((g) => (
                       <li key={g.id}>{g.guest_name}</li>
