@@ -1,25 +1,26 @@
 /** Single place to rename the boat later */
 export const BOAT_NAME = "Lionstar";
 
-/** Soft capacity for race night (guests + owners expected aboard). */
+/**
+ * Soft capacity for race night — occupied seats (approved guests + owners
+ * marked going). Pending guest requests do not occupy a seat.
+ */
 export const GUEST_SOFT_LIMIT = 8;
-/** Hard cap on guest signups (pending + approved); owners are not in this table. */
+/** Hard cap on occupied seats (approved guests + owners marked going). */
 export const GUEST_HARD_LIMIT = 10;
 
 /** Owner display names */
 export const OWNER_NAMES = ["Vamshi", "Doug", "Erik", "Logan"] as const;
 
-/** Owners counted toward soft capacity when RSVPs are unknown. */
 export const OWNER_COUNT = OWNER_NAMES.length;
 
 /**
- * Soft headcount: approved guests plus owners still expected aboard.
- * Pass `ownersExpected` when RSVPs are known (typically all owners minus
- * those marked not going); otherwise defaults to all co-owners.
+ * Occupied seats: approved guests plus owners who RSVP'd going.
+ * Pending guest requests and undecided / not-going owners do not count.
  */
-export function softOccupancy(
+export function occupiedCapacity(
   approvedGuests: number,
-  ownersExpected: number = OWNER_COUNT,
+  ownersGoing: number,
 ): number {
-  return approvedGuests + Math.max(0, ownersExpected);
+  return Math.max(0, approvedGuests) + Math.max(0, ownersGoing);
 }
