@@ -51,7 +51,8 @@ export default async function DuckDodgePage() {
         }));
 
   const dates = upcoming.map((e) => e.event_date);
-  const guests = configured ? await fetchGuestsForDates(dates) : [];
+  const guests =
+    configured && owner ? await fetchGuestsForDates(dates) : [];
 
   return (
     <>
@@ -120,7 +121,7 @@ export default async function DuckDodgePage() {
                     Skipper: {e.owners?.name ?? "TBD"}
                   </span>
                 )}
-                {isRaceNight && (
+                {owner && isRaceNight && (
                   <p className="muted" style={{ marginTop: "0.75rem" }}>
                     Guests: {dayGuests.length}/{GUEST_HARD_LIMIT} approved
                     {pending.length > 0 ? ` · ${pending.length} pending` : ""}
