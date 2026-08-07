@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { HomePhotoRail } from "@/components/home-photo-rail";
 import { getCurrentOwner } from "@/lib/actions/auth";
-import { BOAT_NAME, GUEST_HARD_LIMIT } from "@/lib/config";
+import { BOAT_NAME, GUEST_HARD_LIMIT, occupiedCapacity } from "@/lib/config";
 import { prettyDate, toDateString } from "@/lib/dates";
 import {
   DUCK_DODGE_SCHEDULE_2026,
@@ -11,6 +11,7 @@ import {
   fetchBookings,
   fetchDuckDodgeEvents,
   fetchGuestsForDates,
+  fetchOwnerRsvpsForDates,
   fetchPhotos,
   isSupabaseConfigured,
 } from "@/lib/data";
@@ -26,26 +27,31 @@ export default async function HomePage() {
   const nextTueStr = nextRace?.date ?? today;
 
   const owner = configured ? await getCurrentOwner() : null;
-  const [events, bookings, guests, photos] = configured
+  const [events, bookings, guests, rsvps, photos] = configured
     ? await Promise.all([
         fetchDuckDodgeEvents(),
         owner ? fetchBookings() : Promise.resolve([]),
         fetchGuestsForDates([nextTueStr]),
+        fetchOwnerRsvpsForDates([nextTueStr]),
         fetchPhotos(),
       ])
-    : [[], [], [], []];
+    : [[], [], [], [], []];
 
   const nextEvent =
     events.find((e) => e.event_date === nextTueStr) ?? events[0];
   const eventDate = nextEvent?.event_date ?? nextTueStr;
   const theme =
     nextEvent?.theme ?? getThemeForDate(eventDate) ?? nextRace?.theme ?? null;
-  const activeGuests = guests.filter(
-    (g) =>
-      g.event_date === eventDate &&
-      (g.status === "approved" || g.status === "pending"),
-  );
-  const approved = activeGuests.filter((g) => g.status === "approved").length;
+  const approved = guests.filter(
+    (g) => g.event_date === eventDate && g.status === "approved",
+  ).length;
+  const pendingGuests = guests.filter(
+    (g) => g.event_date === eventDate && g.status === "pending",
+  ).length;
+  const ownersGoing = rsvps.filter(
+    (r) => r.event_date === eventDate && r.status === "going",
+  ).length;
+  const occupied = occupiedCapacity(approved, ownersGoing);
   const upcomingBookings = owner
     ? bookings.filter((b) => new Date(b.end_at) >= new Date()).slice(0, 3)
     : [];
@@ -93,10 +99,10 @@ export default async function HomePage() {
             </p>
           </article>
           <article className="info-card">
-            <h3>Guest spots</h3>
+            <h3>Capacity</h3>
             <p>
-              {approved} approved · {activeGuests.length}/{GUEST_HARD_LIMIT}{" "}
-              claimed
+              {occupied}/{GUEST_HARD_LIMIT} occupied
+              {pendingGuests > 0 ? ` · ${pendingGuests} pending` : ""}
             </p>
             <p style={{ marginTop: "0.5rem" }}>
               <Link href="/signup" className="btn-text">

@@ -12,7 +12,7 @@ import {
   fetchOwnerRsvpsForDates,
   isSupabaseConfigured,
 } from "@/lib/data";
-import { OWNER_COUNT } from "@/lib/config";
+import { occupiedCapacity } from "@/lib/config";
 
 export const metadata: Metadata = { title: "Guest signup" };
 export const dynamic = "force-dynamic";
@@ -41,23 +41,22 @@ export default async function SignupPage({
   const tuesdays = raceDates.map((entry) => {
     const event = events.find((e) => e.event_date === entry.date);
     const dayGuests = guests.filter((g) => g.event_date === entry.date);
-    const activeCount = dayGuests.filter(
-      (g) => g.status === "pending" || g.status === "approved",
-    ).length;
+    const pendingCount = dayGuests.filter((g) => g.status === "pending").length;
     const approvedCount = dayGuests.filter(
       (g) => g.status === "approved",
     ).length;
-    const notGoing = rsvps.filter(
-      (r) => r.event_date === entry.date && r.status === "not_going",
+    const ownersGoing = rsvps.filter(
+      (r) => r.event_date === entry.date && r.status === "going",
     ).length;
     const opensOn = signupOpensOn(entry.date);
     return {
       date: entry.date,
       skipperName: event?.owners?.name ?? null,
       theme: entry.theme,
-      activeCount,
       approvedCount,
-      ownersExpected: OWNER_COUNT - notGoing,
+      ownersGoing,
+      occupied: occupiedCapacity(approvedCount, ownersGoing),
+      pendingCount,
       opensOn,
       signupOpen: isGuestSignupOpen(entry.date, today),
     };
@@ -74,7 +73,7 @@ export default async function SignupPage({
       <p className="lede">
         Reserve a spot on a Tuesday Duck Dodge — no account needed. Signup
         opens two weeks before each race. An owner must approve you before
-        race night.
+        race night. Pending requests do not hold a seat.
       </p>
       {!configured && (
         <div className="setup-banner">

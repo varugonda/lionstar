@@ -1,7 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { GUEST_HARD_LIMIT } from "@/lib/config";
+import { getCurrentOwner } from "@/lib/actions/auth";
+import {
+  GUEST_HARD_LIMIT,
+  occupiedCapacity,
+} from "@/lib/config";
 import {
   assertTuesday,
   isGuestSignupOpen,
@@ -10,7 +14,23 @@ import {
 } from "@/lib/dates";
 import { getScheduleEntry } from "@/lib/duck-dodge-schedule";
 import { createClient } from "@/lib/supabase/server";
-import { getCurrentOwner } from "@/lib/actions/auth";
+
+async function occupiedForDate(eventDate: string): Promise<number> {
+  const supabase = await createClient();
+  const [{ count: approved }, { count: going }] = await Promise.all([
+    supabase
+      .from("guest_signups")
+      .select("*", { count: "exact", head: true })
+      .eq("event_date", eventDate)
+      .eq("status", "approved"),
+    supabase
+      .from("duck_dodge_owner_rsvps")
+      .select("*", { count: "exact", head: true })
+      .eq("event_date", eventDate)
+      .eq("status", "going"),
+  ]);
+  return occupiedCapacity(approved ?? 0, going ?? 0);
+}
 
 export async function submitGuestSignup(formData: FormData) {
   const eventDate = String(formData.get("event_date") ?? "");
@@ -32,18 +52,14 @@ export async function submitGuestSignup(formData: FormData) {
   }
   if (!guestName) return { error: "Name is required" };
 
-  const supabase = await createClient();
-
-  const { count } = await supabase
-    .from("guest_signups")
-    .select("*", { count: "exact", head: true })
-    .eq("event_date", eventDate)
-    .in("status", ["pending", "approved"]);
-
-  if ((count ?? 0) >= GUEST_HARD_LIMIT) {
-    return { error: `Guest list is full (max ${GUEST_HARD_LIMIT})` };
+  const occupied = await occupiedForDate(eventDate);
+  if (occupied >= GUEST_HARD_LIMIT) {
+    return {
+      error: `This race is full (${GUEST_HARD_LIMIT} occupied seats). Try another date.`,
+    };
   }
 
+  const supabase = await createClient();
   const { error } = await supabase.from("guest_signups").insert({
     event_date: eventDate,
     guest_name: guestName,
@@ -65,6 +81,22 @@ export async function approveGuest(id: string) {
   if (!owner) return { error: "Not authorized" };
 
   const supabase = await createClient();
+  const { data: guest } = await supabase
+    .from("guest_signups")
+    .select("id, event_date, status")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!guest) return { error: "Guest request not found" };
+  if (guest.status === "approved") return { success: true };
+
+  const occupied = await occupiedForDate(guest.event_date);
+  if (occupied >= GUEST_HARD_LIMIT) {
+    return {
+      error: `Boat is full (${GUEST_HARD_LIMIT} occupied). Deny or wait for someone to drop.`,
+    };
+  }
+
   const { error } = await supabase
     .from("guest_signups")
     .update({ status: "approved", approved_by: owner.id })

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { OwnerRsvpPanel } from "@/components/owner-rsvp";
 import { getCurrentOwner } from "@/lib/actions/auth";
-import { GUEST_SOFT_LIMIT } from "@/lib/config";
+import { GUEST_HARD_LIMIT, occupiedCapacity } from "@/lib/config";
 import {
   isGuestSignupOpen,
   prettyDate,
@@ -113,7 +113,7 @@ export default async function DuckDodgePage() {
           const dayRsvps = rsvps.filter((r) => r.event_date === e.event_date);
           const ownersGoing = dayRsvps.filter((r) => r.status === "going")
             .length;
-          const capacity = dayGuests.length + ownersGoing;
+          const capacity = occupiedCapacity(dayGuests.length, ownersGoing);
           const isRaceNight =
             DUCK_DODGE_SCHEDULE_2026.find((s) => s.date === e.event_date)
               ?.isRace ?? true;
@@ -136,7 +136,7 @@ export default async function DuckDodgePage() {
                 )}
                 {owner && isRaceNight && (
                   <p className="muted" style={{ marginTop: "0.75rem" }}>
-                    Capacity: {capacity}/{GUEST_SOFT_LIMIT}
+                    Capacity: {capacity}/{GUEST_HARD_LIMIT}
                     {pending.length > 0 ? ` · ${pending.length} pending` : ""}
                   </p>
                 )}

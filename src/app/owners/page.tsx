@@ -7,7 +7,6 @@ import { SkipperAssignPanel } from "@/components/skipper-assign";
 import { getCurrentOwner } from "@/lib/actions/auth";
 import {
   fetchAllDuckDodgeEvents,
-  fetchDuckDodgeEvents,
   fetchOwners,
   fetchPendingGuests,
   fetchPendingPhotos,
@@ -31,14 +30,12 @@ export default async function OwnersPage() {
     );
   }
 
-  const [pending, pendingPhotos, upcomingEvents, allEvents, owners] =
-    await Promise.all([
-      fetchPendingGuests(),
-      fetchPendingPhotos(),
-      fetchDuckDodgeEvents(),
-      fetchAllDuckDodgeEvents(),
-      fetchOwners(),
-    ]);
+  const [pending, pendingPhotos, allEvents, owners] = await Promise.all([
+    fetchPendingGuests(),
+    fetchPendingPhotos(),
+    fetchAllDuckDodgeEvents(),
+    fetchOwners(),
+  ]);
 
   const canAssign = owner.name.toLowerCase() === "vamshi";
   const tallies = tallySkippers(owners, allEvents);
@@ -78,10 +75,11 @@ export default async function OwnersPage() {
         <h2>Duck Dodge skippers</h2>
         <p className="lede">
           Counts are past race nights with that owner as skipper. Upcoming
-          assignments are shown separately.
+          assignments are shown separately
+          {canAssign ? "; you can also edit captains on past races" : ""}.
         </p>
         <SkipperAssignPanel
-          events={upcomingEvents}
+          events={allEvents}
           owners={owners}
           tallies={tallies}
           canAssign={canAssign}

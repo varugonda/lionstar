@@ -15,7 +15,7 @@ Progressive web app for co-owners of the boat **Lionstar**: shared calendar, Tue
 | Calendar | Public view; owners create/delete boat bookings (blocked on Duck Dodge days) |
 | Duck Dodge | Tuesday races with official themes; boat reserved on those days; owners RSVP going/not going |
 | Skipper | Manual assignment per race night; counts track past nights per owner |
-| Guest signup | No account; opens two weeks before each Tuesday race; soft 8 / hard 10; owner approve/deny |
+| Guest signup | No account; opens two weeks before each Tuesday race; soft 8 / hard 10 occupied seats (approved guests + owners going); pending requests do not hold a seat |
 | Photos | Public gallery; anyone can upload; guest posts need owner approval |
 | Ban list | Public, satirical; owners can add/remove |
 | PWA | Installable; offline fallback page |
@@ -46,6 +46,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
    - [`supabase/migrations/004_ban_image.sql`](supabase/migrations/004_ban_image.sql) for ban-list photos
    - [`supabase/migrations/006_photo_approval.sql`](supabase/migrations/006_photo_approval.sql) for guest photo approval
    - [`supabase/migrations/007_owner_rsvp.sql`](supabase/migrations/007_owner_rsvp.sql) for owner Duck Dodge participation
+   - [`supabase/migrations/008_occupied_capacity.sql`](supabase/migrations/008_occupied_capacity.sql) so pending requests no longer hold seats
 4. Authentication → Users: create four owner accounts (email/password), e.g.:
    - `vamshi@…`, `doug@…`, `erik@…`, `logan@…`
 5. Insert owners (replace UUIDs with the auth user ids):
