@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { assignSkipper, syncDuckDodgeSchedule } from "@/lib/actions/skipper";
-import { prettyDate } from "@/lib/dates";
+import { prettyDate, toDateString } from "@/lib/dates";
 import type { SkipperTally } from "@/lib/skipper-stats";
 import type { DuckDodgeEvent, Owner } from "@/lib/types";
 
@@ -25,6 +25,64 @@ export function SkipperAssignPanel({
   const [error, setError] = useState<string | null>(null);
 
   const tallyById = new Map(tallies.map((t) => [t.ownerId, t]));
+  const today = toDateString(new Date());
+
+  const { upcoming, past } = useMemo(() => {
+    const up: DuckDodgeEvent[] = [];
+    const pa: DuckDodgeEvent[] = [];
+    for (const e of events) {
+      if (e.event_date < today) pa.push(e);
+      else up.push(e);
+    }
+    // Past races newest-first so recent nights are easy to correct.
+    pa.reverse();
+    return { upcoming: up, past: pa };
+  }, [events, today]);
+
+  function renderEventRow(e: DuckDodgeEvent) {
+    return (
+      <li key={e.id} className="panel approval-item">
+        <div>
+          <strong>{prettyDate(e.event_date)}</strong>
+          {e.theme && <p style={{ margin: "0.25rem 0" }}>{e.theme}</p>}
+          <p className="muted">Skipper: {e.owners?.name ?? "Unassigned"}</p>
+        </div>
+        {canAssign ? (
+          <label className="skipper-select">
+            Assign
+            <select
+              disabled={pending}
+              value={e.skipper_owner_id ?? ""}
+              onChange={(ev) => {
+                const value = ev.target.value || null;
+                startTransition(async () => {
+                  setError(null);
+                  const result = await assignSkipper(e.event_date, value);
+                  if (result.error) setError(result.error);
+                  router.refresh();
+                });
+              }}
+            >
+              <option value="">Unassigned</option>
+              {owners.map((o) => {
+                const t = tallyById.get(o.id);
+                const label = t
+                  ? `${o.name} (${t.completed} done${
+                      t.upcoming ? `, ${t.upcoming} up` : ""
+                    })`
+                  : o.name;
+                return (
+                  <option key={o.id} value={o.id}>
+                    {label}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
+        ) : null}
+      </li>
+    );
+  }
 
   return (
     <div className="stack">
@@ -66,57 +124,32 @@ export function SkipperAssignPanel({
         </p>
       )}
 
+      <h3 style={{ margin: "0.5rem 0 0", fontSize: "1.05rem" }}>Upcoming</h3>
       <ul className="approval-list">
-        {events.length === 0 && (
+        {upcoming.length === 0 && (
           <li className="panel muted">
-            No events yet — sync the schedule to load race dates.
+            No upcoming events yet — sync the schedule to load race dates.
           </li>
         )}
-        {events.map((e) => (
-          <li key={e.id} className="panel approval-item">
-            <div>
-              <strong>{prettyDate(e.event_date)}</strong>
-              {e.theme && <p style={{ margin: "0.25rem 0" }}>{e.theme}</p>}
-              <p className="muted">
-                Skipper: {e.owners?.name ?? "Unassigned"}
-              </p>
-            </div>
-            {canAssign ? (
-              <label className="skipper-select">
-                Assign
-                <select
-                  disabled={pending}
-                  value={e.skipper_owner_id ?? ""}
-                  onChange={(ev) => {
-                    const value = ev.target.value || null;
-                    startTransition(async () => {
-                      setError(null);
-                      const result = await assignSkipper(e.event_date, value);
-                      if (result.error) setError(result.error);
-                      router.refresh();
-                    });
-                  }}
-                >
-                  <option value="">Unassigned</option>
-                  {owners.map((o) => {
-                    const t = tallyById.get(o.id);
-                    const label = t
-                      ? `${o.name} (${t.completed} done${
-                          t.upcoming ? `, ${t.upcoming} up` : ""
-                        })`
-                      : o.name;
-                    return (
-                      <option key={o.id} value={o.id}>
-                        {label}
-                      </option>
-                    );
-                  })}
-                </select>
-              </label>
-            ) : null}
-          </li>
-        ))}
+        {upcoming.map(renderEventRow)}
       </ul>
+
+      {canAssign && (
+        <>
+          <h3 style={{ margin: "0.5rem 0 0", fontSize: "1.05rem" }}>
+            Past races
+          </h3>
+          <p className="muted" style={{ margin: 0 }}>
+            Correct captains on earlier nights — counts update when you save.
+          </p>
+          <ul className="approval-list">
+            {past.length === 0 && (
+              <li className="panel muted">No past races on record yet.</li>
+            )}
+            {past.map(renderEventRow)}
+          </ul>
+        </>
+      )}
     </div>
   );
 }
