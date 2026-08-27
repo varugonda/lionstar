@@ -10,76 +10,57 @@ function revalidatePhotoPaths() {
   revalidatePath("/");
 }
 
-async function uploadOneFile(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  file: File,
-  folder: string,
-  caption: string | null,
-  guestName: string | null,
-  ownerId: string | null,
-) {
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
-
-  const { error: uploadError } = await supabase.storage
-    .from("photos")
-    .upload(path, buffer, {
-      contentType: file.type || "image/jpeg",
-      upsert: false,
-    });
-
-  if (uploadError) return { error: uploadError.message };
-
-  const { error } = await supabase.from("photos").insert({
-    storage_path: path,
-    caption,
-    guest_name: ownerId ? null : guestName,
-    uploaded_by: ownerId,
-    status: ownerId ? "approved" : "pending",
-  });
-
-  if (error) {
-    await supabase.storage.from("photos").remove([path]);
-    return { error: error.message };
-  }
-
-  return { success: true as const };
+function uploadFolderFor(ownerId: string | null) {
+  return ownerId ? `owners/${ownerId}` : "guests";
 }
 
-export async function uploadPhoto(formData: FormData) {
+/** Where the browser should put files before we register them. */
+export async function getPhotoUploadContext() {
   const owner = await getCurrentOwner();
-  const caption = String(formData.get("caption") ?? "").trim() || null;
-  const guestName = String(formData.get("guest_name") ?? "").trim() || null;
+  return {
+    folder: uploadFolderFor(owner?.id ?? null),
+    pending: !owner,
+  };
+}
 
-  const files = formData
-    .getAll("files")
-    .filter((f): f is File => f instanceof File && f.size > 0);
+export async function registerPhotoUploads(input: {
+  paths: string[];
+  caption?: string | null;
+  guestName?: string | null;
+}) {
+  const owner = await getCurrentOwner();
+  const caption = input.caption?.trim() || null;
+  const guestName = input.guestName?.trim() || null;
+  const folder = uploadFolderFor(owner?.id ?? null);
+  const paths = [...new Set(input.paths.map((p) => p.trim()).filter(Boolean))];
 
-  // Back-compat single file field
-  const single = formData.get("file");
-  if (single instanceof File && single.size > 0) {
-    files.push(single);
+  if (paths.length === 0) return { error: "Choose at least one photo" };
+
+  for (const path of paths) {
+    if (path.includes("..") || path.startsWith("/") || !path.startsWith(`${folder}/`)) {
+      return { error: "Invalid upload path" };
+    }
   }
 
-  if (files.length === 0) return { error: "Choose at least one photo" };
-
   const supabase = await createClient();
-  const folder = owner ? `owners/${owner.id}` : "guests";
   let uploaded = 0;
   const errors: string[] = [];
 
-  for (const file of files) {
-    const result = await uploadOneFile(
-      supabase,
-      file,
-      folder,
+  for (const path of paths) {
+    const { error } = await supabase.from("photos").insert({
+      storage_path: path,
       caption,
-      guestName,
-      owner?.id ?? null,
-    );
-    if (result.error) errors.push(`${file.name}: ${result.error}`);
-    else uploaded += 1;
+      guest_name: owner ? null : guestName,
+      uploaded_by: owner?.id ?? null,
+      status: owner ? "approved" : "pending",
+    });
+
+    if (error) {
+      await supabase.storage.from("photos").remove([path]);
+      errors.push(`${path.split("/").pop()}: ${error.message}`);
+    } else {
+      uploaded += 1;
+    }
   }
 
   if (uploaded === 0) {
