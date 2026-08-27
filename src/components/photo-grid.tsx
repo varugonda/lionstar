@@ -3,7 +3,12 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
-import { deletePhoto, uploadPhoto } from "@/lib/actions/photos";
+import {
+  deletePhoto,
+  getPhotoUploadContext,
+  registerPhotoUploads,
+} from "@/lib/actions/photos";
+import { createClient } from "@/lib/supabase/client";
 import { photoAddedBy, type Photo } from "@/lib/types";
 
 /** Alternate short/tall aspect ratios so masonry columns feel less uniform. */
@@ -32,6 +37,11 @@ function loadAspect(url: string): Promise<number> {
     img.onerror = () => resolve(1);
     img.src = url;
   });
+}
+
+function uniqueStoragePath(folder: string, file: File) {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  return `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 }
 
 export function PhotoGrid({
@@ -64,6 +74,77 @@ export function PhotoGrid({
       cancelled = true;
     };
   }, [photos]);
+
+  function onSubmit(formData: FormData) {
+    setError(null);
+    setSuccess(null);
+    startTransition(async () => {
+      try {
+        const files = formData
+          .getAll("files")
+          .filter((f): f is File => f instanceof File && f.size > 0);
+
+        if (files.length === 0) {
+          setError("Choose at least one photo");
+          return;
+        }
+
+        const context = await getPhotoUploadContext();
+        const supabase = createClient();
+        const uploadedPaths: string[] = [];
+
+        for (const file of files) {
+          const path = uniqueStoragePath(context.folder, file);
+          const { error: uploadError } = await supabase.storage
+            .from("photos")
+            .upload(path, file, {
+              contentType: file.type || "image/jpeg",
+              upsert: false,
+            });
+
+          if (uploadError) {
+            if (uploadedPaths.length > 0) {
+              await supabase.storage.from("photos").remove(uploadedPaths);
+            }
+            setError(`${file.name}: ${uploadError.message}`);
+            return;
+          }
+          uploadedPaths.push(path);
+        }
+
+        const result = await registerPhotoUploads({
+          paths: uploadedPaths,
+          caption: String(formData.get("caption") ?? ""),
+          guestName: String(formData.get("guest_name") ?? ""),
+        });
+
+        if (result.error) {
+          setError(result.error);
+          return;
+        }
+
+        const count = result.uploaded ?? 1;
+        if (result.pending) {
+          setSuccess(
+            count === 1
+              ? "Photo submitted — an owner will approve it before it appears."
+              : `${count} photos submitted for owner approval.`,
+          );
+        } else {
+          setSuccess(
+            count === 1
+              ? "Photo posted to the gallery."
+              : `${count} photos posted to the gallery.`,
+          );
+        }
+        router.refresh();
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Upload failed — try again.";
+        setError(message);
+      }
+    });
+  }
 
   return (
     <div className="stack">
@@ -129,32 +210,7 @@ export function PhotoGrid({
         <form
           className="stack-form"
           style={{ marginTop: "1rem" }}
-          action={(fd) => {
-            setError(null);
-            setSuccess(null);
-            startTransition(async () => {
-              const result = await uploadPhoto(fd);
-              if (result.error) {
-                setError(result.error);
-                return;
-              }
-              const count = result.uploaded ?? 1;
-              if (result.pending) {
-                setSuccess(
-                  count === 1
-                    ? "Photo submitted — an owner will approve it before it appears."
-                    : `${count} photos submitted for owner approval.`,
-                );
-              } else {
-                setSuccess(
-                  count === 1
-                    ? "Photo posted to the gallery."
-                    : `${count} photos posted to the gallery.`,
-                );
-              }
-              router.refresh();
-            });
-          }}
+          action={onSubmit}
         >
           {!isOwner && (
             <p className="muted" style={{ margin: 0 }}>
